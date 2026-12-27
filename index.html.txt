@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Сердце из признаний ❤️</title>
+<script src="https://telegram.org"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #2b0a1a 0%, #12030a 60%, #000 100%);
+    color: #fff;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    user-select: none;
+  }
+
+  #app {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* Контейнер сердца */
+  #heartField {
+    position: relative;
+    width: min(92vw, 640px);
+    height: min(92vh, 640px);
+    animation: beat 1.4s infinite ease-in-out;
+    transform-origin: center center;
+  }
+
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    15%      { transform: scale(1.06); }
+    30%      { transform: scale(1); }
+    45%      { transform: scale(1.04); }
+  }
+
+  /* Каждая фраза */
+  .phrase {
+    position: absolute;
+    transform: translate(-50%, -50%) scale(0);
+    white-space: nowrap;
+    font-weight: 700;
+    color: #ff5c8a;
+    text-shadow: 0 0 8px rgba(255, 45, 111, .9), 0 0 18px rgba(255, 0, 60, .6);
+    opacity: 0;
+    transition: transform .5s cubic-bezier(.34,1.56,.64,1), opacity .5s;
+    pointer-events: none;
+    letter-spacing: .3px;
+  }
+
+  .phrase.show {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+
+  /* Центральное сердце-свечение */
+  #glow {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 220px; height: 220px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255,45,111,.35) 0%, rgba(255,0,60,0) 70%);
+    border-radius: 50%;
+    filter: blur(8px);
+    animation: glowPulse 2s infinite ease-in-out;
+    pointer-events: none;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { opacity: .55; transform: translate(-50%,-50%) scale(1); }
+    50%      { opacity: .9;  transform: translate(-50%,-50%) scale(1.15); }
+  }
+
+  /* Подпись снизу */
+  .caption {
+    position: absolute;
+    bottom: 14px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 13px;
+    opacity: .55;
+    letter-spacing: 1px;
+  }
+
+  /* Плавающие искорки */
+  .spark {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: #ff7aa2;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #ff2d6f;
+    animation: rise 4s linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes rise {
+    0%   { transform: translateY(0) scale(1); opacity: 0; }
+    20%  { opacity: .9; }
+    100% { transform: translateY(-140px) scale(.3); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+  <div id="app">
+    <div id="heartField">
+      <div id="glow"></div>
+    </div>
+    <div class="caption">❤️ made of «I love you» ❤️</div>
+  </div>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    tg.setHeaderColor('#12030a');
+    tg.setBackgroundColor('#12030a');
+    tg.enableClosingConfirmation?.();
+  }
+
+  /* ── Фразы на разных языках ── */
+  const phrases = [
+    'Я тебя люблю','I love you','Je t\'aime','Te quiero','Ich liebe dich',
+    'Ti amo','Eu te amo','Ik hou van je','Jag älskar dig','Jeg elsker deg',
+    'Jeg elsker dig','Aš tave myliu','Es tevi mīlu','Ma armastan sind',
+    'Kocham cię','Miluji tě','Ľúbim ťa','Szeretlek','Te iubesc','Обичам те',
+    'Σ\'αγαπώ','Seni seviyorum','أحبك','אני אוהב אותך','دوستت دارم',
+    'मैं तुमसे प्यार करता हूँ','আমি তোমাকে ভালোবাসি','我愛你','愛してる','사랑해요',
+    'Tôi yêu bạn','ฉันรักคุณ','Saya cinta awak','Aku cinta kamu','Mahal kita',
+    'Nakupenda','Ngiyakuthanda','Ndiyakuthanda','Ina sonka','Mo nifẹ rẹ',
+    'Mwen renmen ou','Rwy\'n dy garu di','Is breá liom tú','Tha gaol agam ort',
+    'Ég elska þig','Volim te','Ljubim te','Те сакам','Волим те','Я люблю тебе',
+    'Кахаю цябе','მიყვარხარ','Ես սիրում եմ քեզ','Mən səni sevirəm',
+    'Мен сені сүйемін','Men seni sevaman','Би чамд хайртай','माया गर्छु',
+    'මම ඔයාට ආදරෙයි','Te dua','Es mīlu tevi','T\'estimo','Maite zaitut',
+    'Quérote','Rakastan sinua','Mi amas vin','Aku tresna karo kowe',
+    'Nenu ninnu premistunnanu','Naan unnai kadhalikkiren','Njan ninne snehikkunnu',
+    'Naanu ninna preetisuttene','Ami tomake bhalobashi','Eu amo-te','Te amo',
+    'T\'estimo molt'
+  ];
+
+  /* ── Параметрическая формула сердца ──
+     x = 16 sin³(t)
+     y = 13 cos(t) − 5 cos(2t) − 2 cos(3t) − cos(4t)
+     Нормируем в пиксели контейнера. */
+  function heartPoint(t) {
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+    return { x, y };
+  }
+
+  const field = document.getElementById('heartField');
+  let phraseEls = [];
+
+  function buildHeart() {
+    const W = field.clientWidth;
+    const H = field.clientHeight;
+
+    // Масштаб: формула даёт диапазон x∈[-16,16], y∈[-17,12] → ~32×29 единиц
+    const scale = Math.min(W, H) / 38;
+    const cx = W / 2;
+    const cy = H / 2;
+
+    // Очистка
+    phraseEls.forEach(el => el.remove());
+    phraseEls = [];
+
+    const N = phrases.length;
+
+    // Распределяем фразы по контуру сердца + немного внутри
+    for (let i = 0; i < N; i++) {
+      // t равномерно по периметру
+      const t = (i / N) * Math.PI * 2;
+
+      let p = heartPoint(t);
+
+      // Небольшое «заполнение» внутрь для плотности:
+      // каждая 3-я фраза чуть ближе к центру
+      let k = 1;
+      if (i % 3 === 0) k = 0.72 + Math.random() * 0.15;   // внутри
+      else if (i % 3 === 1) k = 0.88 + Math.random() * 0.08; // средний слой
+      // остальные — на контуре (k=1)
+
+      const px = cx + p.x * scale * k;
+      // ось Y в формуле направлена вверх, в экране — вниз
+      const py = cy - p.y * scale * k;
+
+      const el = document.createElement('span');
+      el.className = 'phrase';
+      el.textContent = phrases[i];
+      el.style.left = px + 'px';
+      el.style.top  = py + 'px';
+
+      // Размер шрифта зависит от масштаба и позиции
+      const base = Math.max(9, Math.min(16, scale * 0.42));
+      const size = (k < 0.85 ? base * 0.85 : base);
+      el.style.fontSize = size + 'px';
+
+      // Небольшой случайный поворот для «живости»
+      const rot = (Math.random() - 0.5) * 14;
+      el.style.setProperty('--rot', rot + 'deg');
+      el.style.transform = `translate(-50%,-50%) rotate(${rot}deg) scale(0)`;
+
+      field.appendChild(el);
+      phraseEls.push(el);
+    }
+
+    // Поочерёдное появление
+    phraseEls.forEach((el, i) => {
+      setTimeout(() => {
+        const rot = el.style.getPropertyValue('--rot') || '0deg';
+        el.classList.add('show');
+        el.style.transform = `translate(-50%,-50%) rotate(${rot}) scale(1)`;
+      }, i * 45);
+    });
+  }
+
+  /* ── Плавающие искорки ── */
+  function spawnSpark() {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const W = field.clientWidth, H = field.clientHeight;
+    s.style.left = (Math.random() * W) + 'px';
+    s.style.top  = (H * 0.5 + Math.random() * H * 0.45) + 'px';
+    s.style.animationDuration = (3 + Math.random() * 3) + 's';
+    field.appendChild(s);
+    setTimeout(() => s.remove(), 6000);
+  }
+  setInterval(spawnSpark, 400);
+
+  /* ── Старт ── */
+  buildHeart();
+
+  // Перестраиваем при изменении размера (поворот экрана и т.п.)
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(buildHeart, 250);
+  });
+
+  // Тактильный отклик при касании
+  document.addEventListener('touchstart', () => {
+    tg?.HapticFeedback?.impactOccurred('light');
+  }, { passive: true });
+</script>
+</body>
+</html>
